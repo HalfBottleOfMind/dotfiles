@@ -1,4 +1,8 @@
 [[session]]
+name = "epicfail"
+path = "~/dev/epicfail"
+
+[[session]]
 name = "home"
 path = "~"
 
@@ -8,23 +12,22 @@ path = "~"
 
 [[session]]
 name = "finances"
-path = "~/dev/finances/"
+path = "~/dev/finances"
 
 [[session]]
 name = "sesh"
 path = "~/.config/sesh"
-startup_command = "n sesh.toml"
+startup_command = "nvim sesh.toml"
 
 [[session]]
 name = "dotfiles"
 path = "~/dev/dotfiles"
-startup_command = "n."
 
+# BurgerKing start
 [[session]]
-name = "Local docker"
-path = "~/dev/local-docker"
+name = "BK local-kiosk-soft"
+path = "~/dev/bk/local-kiosk-soft"
 
-# Burger King start
 [[session]]
 name = "BK Go backend"
 path = "~/dev/bk/kiosk-go"
@@ -34,14 +37,10 @@ name = "BK PHP backend"
 path = "~/dev/bk/kiosk-backend"
 
 [[session]]
-name = "BK Local kiosk soft"
-path = "~/dev/bk/local-kiosk-soft"
-# Burger King end
+name = "BK Printer"
+path = "~/dev/bk/kioskprinter"
+# BurgerKing end
 
 [[session]]
-name = "Tru Shokolad"
-path = "~/dev/trushokolad-admin"
-
-[[session]]
-name = "Response League"
+name = "Mahach"
 path = "~/dev/mahach"

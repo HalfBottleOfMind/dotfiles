@@ -1,85 +1,63 @@
-# If you come from bash you might have to change your $PATH.
-# export PATH=$HOME/bin:/usr/local/bin:$PATH
+# ~/.zshrc -> ~/dev/dotfiles/oh-my-zsh/.zshrc
+# Общий для macOS и Linux: всё платформенное проверяется на существование.
 
-# Path to your oh-my-zsh installation.
+# Каталог dotfiles, вычисленный через симлинк ~/.zshrc
+DOTFILES=${${(%):-%x}:A:h:h}
+
+# ---------------------------------------------------------------------------
+# PATH
+# ---------------------------------------------------------------------------
+# -U: без дублей. Панели tmux наследуют PATH и FPATH (brew экспортирует FPATH)
+# и при каждом старте дописывали бы те же пути повторно.
+typeset -U path fpath
+
+path=($HOME/.local/bin $path)
+
+# Homebrew: ставим ДО oh-my-zsh, чтобы site-functions попали в fpath до compinit,
+# и ПОСЛЕ ~/.local/bin, чтобы brew-бинарники (например go) были первыми, как раньше.
+for _brew in /opt/homebrew/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
+	[[ -x $_brew ]] && { eval "$($_brew shellenv)"; break }
+done
+unset _brew
+
+# (N) — выкинуть путь, если каталога нет на этой машине
+path=(
+	$HOME/Library/Application\ Support/Herd/bin(N)   # Herd PHP (macOS)
+	$HOME/dev/git-fuzzy/bin(N)
+	$path
+	$HOME/go/bin(N)
+	/usr/local/go/bin(N)
+	$HOME/.krew/bin(N)
+	/opt/nvim-linux64/bin(N)
+)
+
+export EDITOR=nvim
+
+# ---------------------------------------------------------------------------
+# oh-my-zsh
+# ---------------------------------------------------------------------------
 export ZSH="$HOME/.oh-my-zsh"
+ZSH_CUSTOM=${ZSH_CUSTOM:-$ZSH/custom}
 
-# Set name of the theme to load --- if set to "random", it will
-# load a random theme each time oh-my-zsh is loaded, in which case,
-# to know which specific one was loaded, run: echo $RANDOM_THEME
-# See https://github.com/ohmyzsh/ohmyzsh/wiki/Themes
-#ZSH_THEME="robbyrussell"
-# ZSH_THEME="hbom-custom"
-source ~/.oh-my-zsh/catppuccin_latte-zsh-syntax-highlighting.zsh
-
-# Next variables only for typewritten theme
+# Тема typewritten
 ZSH_THEME="typewritten/typewritten"
 export TYPEWRITTEN_PROMPT_LAYOUT="singleline"
 export TYPEWRITTEN_SYMBOL="$"
 export TYPEWRITTEN_RELATIVE_PATH="adaptive"
-# export TYPEWRITTEN_LEFT_PROMPT_PREFIX_FUNCTION=(date +%H:%M:%S)
 export TYPEWRITTEN_CURSOR="terminal"
 
-# Set list of themes to pick from when loading at random
-# Setting this variable when ZSH_THEME=random will cause zsh to load
-# a theme from this variable instead of looking in $ZSH/themes/
-# If set to an empty array, this variable will have no effect.
-# ZSH_THEME_RANDOM_CANDIDATES=( "robbyrussell" "agnoster" )
+# Цвета zsh-syntax-highlighting (Catppuccin Latte) — до загрузки плагина
+source $DOTFILES/oh-my-zsh/theme.zsh
 
-# Uncomment the following line to use case-sensitive completion.
-# CASE_SENSITIVE="true"
+# Напоминать об обновлении, а не останавливать запуск вопросом
+zstyle ':omz:update' mode reminder
+# Подсказка «для этой команды есть алиас» (чистый zsh, вместо alias-tips на Python)
+zstyle ':omz:plugins:alias-finder' autoload yes
 
-# Uncomment the following line to use hyphen-insensitive completion.
-# Case-sensitive completion must be off. _ and - will be interchangeable.
-# HYPHEN_INSENSITIVE="true"
+# zsh-completions нельзя подключать как обычный плагин: его src должен
+# попасть в fpath до compinit (см. README zsh-completions)
+fpath+=($ZSH_CUSTOM/plugins/zsh-completions/src(N))
 
-# Uncomment one of the following lines to change the auto-update behavior
-# zstyle ':omz:update' mode disabled  # disable automatic updates
-# zstyle ':omz:update' mode auto      # update automatically without asking
-# zstyle ':omz:update' mode reminder  # just remind me to update when it's time
-
-# Uncomment the following line to change how often to auto-update (in days).
-# zstyle ':omz:update' frequency 13
-
-# Uncomment the following line if pasting URLs and other text is messed up.
-# DISABLE_MAGIC_FUNCTIONS="true"
-
-# Uncomment the following line to disable colors in ls.
-# DISABLE_LS_COLORS="true"
-
-# Uncomment the following line to disable auto-setting terminal title.
-# DISABLE_AUTO_TITLE="true"
-
-# Uncomment the following line to enable command auto-correction.
-# ENABLE_CORRECTION="true"
-
-# Uncomment the following line to display red dots whilst waiting for completion.
-# You can also set it to another string to have that shown instead of the default red dots.
-# e.g. COMPLETION_WAITING_DOTS="%F{yellow}waiting...%f"
-# Caution: this setting can cause issues with multiline prompts in zsh < 5.7.1 (see #5765)
-# COMPLETION_WAITING_DOTS="true"
-
-# Uncomment the following line if you want to disable marking untracked files
-# under VCS as dirty. This makes repository status check for large repositories
-# much, much faster.
-# DISABLE_UNTRACKED_FILES_DIRTY="true"
-
-# Uncomment the following line if you want to change the command execution time
-# stamp shown in the history command output.
-# You can set one of the optional three formats:
-# "mm/dd/yyyy"|"dd.mm.yyyy"|"yyyy-mm-dd"
-# or set a custom format using the strftime function format specifications,
-# see 'man strftime' for details.
-# HIST_STAMPS="mm/dd/yyyy"
-
-# Would you like to use another custom folder than $ZSH/custom?
-# ZSH_CUSTOM=/path/to/new-custom-folder
-
-# Which plugins would you like to load?
-# Standard plugins can be found in $ZSH/plugins/
-# Custom plugins may be added to $ZSH_CUSTOM/plugins/
-# Example format: plugins=(rails git textmate ruby lighthouse)
-# Add wisely, as too many plugins slow down shell startup.
 plugins=(
 	git
 	aliases
@@ -87,135 +65,103 @@ plugins=(
 	composer
 	docker
 	docker-compose
-	# common-aliases
-	# extract
-	# gh
-	# git-flow
-	# redis-cli
-	# symfony2
-	# thefuck
-	# timer
-	themes
-	ubuntu
 	zsh-interactive-cd
 	zsh-autosuggestions
-	alias-tips
-	zsh-completions
-	# kubectl
-	# kubectx
 	tmux
-	zsh-syntax-highlighting
-
 	hbom-custom
 )
+(( $+commands[apt] )) && plugins+=(ubuntu)
+plugins+=(zsh-syntax-highlighting)   # должен быть последним
 
-# RPS1='$(kubectx_prompt_info)'
-	
 source $ZSH/oh-my-zsh.sh
-# source <(werf completion --shell=zsh)
 
-# User configuration
+# ---------------------------------------------------------------------------
+# История (дефолты omz: share_history, hist_ignore_space, extended_history и т.д.)
+# ---------------------------------------------------------------------------
+HISTSIZE=100000
+SAVEHIST=100000
+setopt HIST_IGNORE_ALL_DUPS HIST_REDUCE_BLANKS HIST_FIND_NO_DUPS
 
-# export MANPATH="/usr/local/man:$MANPATH"
-
-# You may need to manually set your language environment
-# export LANG=en_US.UTF-8
-
-# Preferred editor for local and remote sessions
-# if [[ -n $SSH_CONNECTION ]]; then
-#   export EDITOR='vim'
-# else
-#   export EDITOR='mvim'
-# fi
-
-# Compilation flags
-# export ARCHFLAGS="-arch x86_64"
-
-# Set personal aliases, overriding those provided by oh-my-zsh libs,
-# plugins, and themes. Aliases can be placed here, though oh-my-zsh
-# users are encouraged to define aliases within the ZSH_CUSTOM folder.
-# For a full list of active aliases, run `alias`.
-#
-# Example aliases
-# alias zshconfig="mate ~/.zshrc"
-# alias ohmyzsh="mate ~/.oh-my-zsh"
-
+# ---------------------------------------------------------------------------
+# Инструменты
+# ---------------------------------------------------------------------------
 alias q="exit"
 alias c="clear"
 
-export EDITOR=nvim
-export PATH=$PATH:/opt/nvim-linux64/bin
-export PATH=$PATH:/usr/local/go/bin
-export PATH=$PATH:/home/hbom/go/bin
-# export GOPATH="${HOME}/dev"
-# export PATH="$GOPATH/bin"
-export PATH="${PATH}:${HOME}/.krew/bin"
-export PATH=$HOME/.local/bin:$PATH
-#export BROWSER=wslview
-
-# Brew
-eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-# Thefuck
-# eval $(thefuck --alias)
-
-# cd ~
-# [[ "$PATH" == *"$HOME/bin:"* ]] || export PATH="$HOME/bin:$PATH"
-# ! { which werf | grep -qsE "^/home/hbom/.trdl/"; } && [[ -x "$HOME/bin/trdl" ]] && source $("$HOME/bin/trdl" use werf "1.2" "stable")
-# ! { which werf | grep -qsE "^/home/hbom/.trdl/"; } && [[ -x "$HOME/bin/trdl" ]] && source $("$HOME/bin/trdl" use werf "1.1" "stable")
-
+# nvm: lazy-load. Node из alias default сразу кладём в PATH,
+# а сам nvm.sh (~300ms) подгружаем только при первом вызове `nvm`
 export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+if [[ -s $NVM_DIR/nvm.sh ]]; then
+	_nvm_default=
+	[[ -r $NVM_DIR/alias/default ]] && _nvm_default=$(<$NVM_DIR/alias/default)
+	_nvm_default=( $NVM_DIR/versions/node/v${_nvm_default#v}(|.*)(N/nOn[1]) )
+	if (( $#_nvm_default )); then
+		path=($_nvm_default[1]/bin $path)
+		nvm() {
+			unfunction nvm
+			source "$NVM_DIR/nvm.sh" --no-use
+			nvm "$@"
+		}
+	else
+		# alias вида lts/* или node — не резолвим сами, грузим nvm как раньше
+		source "$NVM_DIR/nvm.sh"
+	fi
+	unset _nvm_default
+fi
 
-# tmuxifier
-# export PATH="$HOME/.tmuxifier/bin:$PATH"
-# eval "$(tmuxifier init -)"
+(( $+commands[zoxide] )) && eval "$(zoxide init zsh --cmd j)"
+(( $+commands[direnv] )) && eval "$(direnv hook zsh)"
 
-eval "$(zoxide init zsh --cmd j)"
+export GPG_TTY=$TTY
 
-# if command -v tmux &> /dev/null && [ -n "$PS1" ] && [[ ! "$TERM" =~ screen ]] && [[ ! "$TERM" =~ tmux ]] && [ -z "$TMUX" ]; then
-# 	exec tmux new-session -A -s default
-# fi
+# Yandex Cloud CLI
+[[ -f $HOME/yandex-cloud/path.bash.inc ]] && source $HOME/yandex-cloud/path.bash.inc
+[[ -f $HOME/yandex-cloud/completion.zsh.inc ]] && source $HOME/yandex-cloud/completion.zsh.inc
 
-# The next line updates PATH for CLI.
-if [ -f '/home/hbom/yandex-cloud/path.bash.inc' ]; then source '/home/hbom/yandex-cloud/path.bash.inc'; fi
+# SourceCraft CLI
+[[ -f $HOME/sourcecraft/path.bash.inc ]] && source $HOME/sourcecraft/path.bash.inc
+[[ -f $HOME/sourcecraft/completion.zsh.inc ]] && source $HOME/sourcecraft/completion.zsh.inc
 
-# The next line enables shell command completion for yc.
-if [ -f '/home/hbom/yandex-cloud/completion.zsh.inc' ]; then source '/home/hbom/yandex-cloud/completion.zsh.inc'; fi
+# Herd (macOS)
+if [[ -d "$HOME/Library/Application Support/Herd" ]]; then
+	export HERD_PHP_84_INI_SCAN_DIR="$HOME/Library/Application Support/Herd/config/php/84/"
+	export HERD_PHP_85_INI_SCAN_DIR="$HOME/Library/Application Support/Herd/config/php/85/"
+fi
 
-
-# fzf config
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
+# ---------------------------------------------------------------------------
+# fzf
+# ---------------------------------------------------------------------------
+[[ -f ~/.fzf.zsh ]] && source ~/.fzf.zsh
 export FZF_DEFAULT_OPTS="--border --height 40% --tmux right,50% \
 	--color=bg+:#ccd0da,bg:#eff1f5,spinner:#dc8a78,hl:#d20f39 \
 	--color=fg:#4c4f69,header:#d20f39,info:#8839ef,pointer:#dc8a78 \
 	--color=marker:#7287fd,fg+:#4c4f69,prompt:#8839ef,hl+:#d20f39 \
 	--color=selected-bg:#bcc0cc
 "
-export PATH=$HOME/dev/git-fuzzy/bin:$PATH
+if (( $+commands[fd] )); then
+	export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'
+	export FZF_CTRL_T_COMMAND=$FZF_DEFAULT_COMMAND
+	export FZF_ALT_C_COMMAND='fd --type d --hidden --exclude .git'
+fi
+# Превью: Ctrl-T — содержимое файла, Alt-C — дерево каталога (на Arch bat = batcat)
+_bat=${commands[bat]:-$commands[batcat]}
+[[ -n $_bat ]] && export FZF_CTRL_T_OPTS="--preview '${_bat:t} --color=always --style=numbers --line-range=:300 {}' --preview-window=down,60%"
+(( $+commands[eza] )) && export FZF_ALT_C_OPTS="--preview 'eza --tree --level=2 --color=always {}' --preview-window=down,60%"
+unset _bat
 
-# sesh
-# https://github.com/joshmedeski/sesh
-function sesh-sessions() {
-  {
-    exec </dev/tty
-    exec <&1
-    local session
-    session=$(sesh list -t -c | fzf --height 40% --reverse --border-label ' sesh ' --border --prompt '⚡  ')
-    zle reset-prompt > /dev/null 2>&1 || true
-    [[ -z "$session" ]] && return
-    sesh connect $session
-  }
+# ---------------------------------------------------------------------------
+# sesh (https://github.com/joshmedeski/sesh): Ctrl-B — выбор tmux-сессии
+# ---------------------------------------------------------------------------
+sesh-sessions() {
+	local session
+	session=$(sesh list -t -c | fzf --height 40% --reverse --border-label ' sesh ' --border --prompt '⚡  ')
+	zle reset-prompt
+	[[ -n $session ]] && sesh connect "$session" </dev/tty
 }
+zle -N sesh-sessions
+bindkey '^b' sesh-sessions
 
-zle     -N             sesh-sessions
-bindkey -M emacs '^b' sesh-sessions
-bindkey -M vicmd '^b' sesh-sessions
-bindkey -M viins '^b' sesh-sessions
-
-export GPG_TTY=$(tty)
-
-# The next line updates PATH for src CLI.
-if [ -f '/home/hbom/sourcecraft/path.bash.inc' ]; then source '/home/hbom/sourcecraft/path.bash.inc'; fi
-
-# The next line enables shell command completion for src.
-if [ -f '/home/hbom/sourcecraft/completion.zsh.inc' ]; then source '/home/hbom/sourcecraft/completion.zsh.inc'; fi
+# Финальная чистка дублей: присваивание скаляру (`export PATH=...` в чужих скриптах —
+# sourcecraft, yc, fzf) обходит typeset -U, а переприсваивание массива его применяет
+path=($path)
+fpath=($fpath)

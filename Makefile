@@ -9,8 +9,11 @@ link-hypr:
 	ln -s "$(shell pwd)/hypr" ~/.config/hypr
 
 link-sesh:
-	rm -rf ~/.config/sesh
-	ln -s "$(shell pwd)/sesh" ~/.config
+	@if [ -e ~/.config/sesh ] && [ ! -L ~/.config/sesh ]; then \
+		echo "~/.config/sesh exists, moving to ~/.config/sesh-backup"; \
+		mv ~/.config/sesh ~/.config/sesh-backup; \
+	fi
+	ln -sfn "$(shell pwd)/sesh" ~/.config/sesh
 
 backup-kitty:
 	mv ~/.config/kitty ~/.config/kitty-backup
@@ -39,6 +42,10 @@ tmux-install:
 
 tmux-link-theme:
 	ln -s "$(shell pwd)/tmux/catppuccin_hbom.tmuxtheme" ~/.tmux/plugins/tmux/themes/catppuccin_hbom.tmuxtheme
+
+# CLI-утилиты, которые использует .zshrc / .tmux.conf (macOS)
+brew-tools:
+	brew install fzf fd eza bat zoxide direnv
 
 lazygit:
 	sudo pacman -S lazygit
@@ -75,12 +82,8 @@ omz:
 
 omz-plugins:
 	git clone https://github.com/zsh-users/zsh-autosuggestions ~/.oh-my-zsh/custom/plugins/zsh-autosuggestions
-	git clone https://github.com/djui/alias-tips.git ~/.oh-my-zsh/custom/plugins/alias-tips
 	git clone https://github.com/zsh-users/zsh-completions ~/.oh-my-zsh/custom/plugins/zsh-completions
-	yay -S zsh-syntax-highlighting
-	git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ~/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting
 	ln -s "$(shell pwd)/oh-my-zsh/hbom-custom" ~/.oh-my-zsh/custom/plugins/hbom-custom
-	ln -s "$(shell pwd)/oh-my-zsh/theme.zsh" ~/.oh-my-zsh/catppuccin_latte-zsh-syntax-highlighting.zsh
 	curl -sSL https://storage.yandexcloud.net/yandexcloud-yc/install.sh | bash
 	git clone https://github.com/jimeh/tmuxifier.git ~/.tmuxifier
 
